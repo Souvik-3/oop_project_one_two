@@ -2,9 +2,9 @@
 #include <fstream>
 #include <string>
 #include <iomanip>
-#include <vector>
 using namespace std;
 
+// ============================ Customer Class ============================
 class Customer {
 private:
     int id;
@@ -15,258 +15,245 @@ private:
 
 public:
     // Default constructor
-    Customer() {
-        id = 0;
-        name = "";
-        phone = "";
-        address = "";
-    }
+    Customer() : id(0), name(""), phone(""), address("") {}
 
     // Function overloading
     void input() {
-        cout << "\nEnter Customer Name: ";
         cin.ignore();
+        cout << "\nEnter Customer Name: ";
         getline(cin, name);
         cout << "Enter Phone Number: ";
         getline(cin, phone);
         cout << "Enter Address: ";
         getline(cin, address);
-        customerCount++;
-        id = customerCount;
+        id = ++customerCount;
     }
 
     void input(string n, string p, string a) {
         name = n;
         phone = p;
         address = a;
-        customerCount++;
-        id = customerCount;
+        id = ++customerCount;
     }
 
-    // Friend function to show single customer
-    friend void showCustomer(Customer c);
+    // Friend function
+    friend void showCustomer(const Customer &c);
 
-    // Operator overloading (<<)
-    friend ostream& operator<<(ostream &out, Customer &c);
+    // Operator overloading (>>) for input
+    friend istream& operator>>(istream &in, Customer &c);
 
     // Save to file
-    void saveToFile() {
+    void saveToFile() const {
         ofstream file("customer.txt", ios::app);
-        if (!file) {
-            cout << "Error opening file!" << endl;
-            return;
-        }
         file << id << "|" << name << "|" << phone << "|" << address << "\n";
         file.close();
-        cout << "\nCustomer saved successfully!\n";
+        cout << "\n✅ Customer saved successfully!\n";
     }
 
-    // View all customers
     static void viewCustomers() {
         ifstream file("customer.txt");
         if (!file) {
-            cout << "No customer records found.\n";
+            cout << "\nNo customer records found.\n";
             return;
         }
 
-        string n, p, a, idStr;
+        string idStr, n, p, a;
         cout << "\n-------------------- All Customers --------------------\n";
-        cout << left << setw(10) << "ID" << setw(20) << "Name" << setw(20) << "Phone" << "Address\n";
+        cout << left << setw(10) << "ID" << setw(20) << "Name"
+             << setw(20) << "Phone" << "Address\n";
         cout << "--------------------------------------------------------\n";
 
         while (getline(file, idStr, '|')) {
             getline(file, n, '|');
             getline(file, p, '|');
             getline(file, a);
-            cout << left << setw(10) << idStr << setw(20) << n << setw(20) << p << a << endl;
+            cout << left << setw(10) << idStr << setw(20) << n
+                 << setw(20) << p << a << endl;
         }
         cout << "--------------------------------------------------------\n";
         file.close();
     }
 
-    // Search customer by phone number
-    static void searchCustomer(string searchPhone) {
-        ifstream file("customer.txt");
-        if (!file) {
-            cout << "No customer records found.\n";
-            return;
-        }
-
-        string n, p, a, idStr;
-        bool found = false;
-        while (getline(file, idStr, '|')) {
-            getline(file, n, '|');
-            getline(file, p, '|');
-            getline(file, a);
-            if (p == searchPhone) {
-                cout << "\nCustomer Found!\n";
-                cout << "ID: " << idStr << "\nName: " << n << "\nPhone: " << p << "\nAddress: " << a << endl;
-                found = true;
-                break;
-            }
-        }
-        if (!found) cout << "\nNo customer found with phone number: " << searchPhone << endl;
-        file.close();
-    }
-
-    // Delete customer by phone number
-    static void deleteCustomer(string deletePhone) {
-        ifstream file("customer.txt");
-        if (!file) {
-            cout << "No records to delete.\n";
-            return;
-        }
-
-        ofstream temp("temp.txt");
-        string n, p, a, idStr;
-        bool deleted = false;
-
-        while (getline(file, idStr, '|')) {
-            getline(file, n, '|');
-            getline(file, p, '|');
-            getline(file, a);
-
-            if (p != deletePhone) {
-                temp << idStr << "|" << n << "|" << p << "|" << a << "\n";
-            } else {
-                deleted = true;
-            }
-        }
-
-        file.close();
-        temp.close();
-        remove("customer.txt");
-        rename("temp.txt", "customer.txt");
-
-        if (deleted)
-            cout << "\nCustomer deleted successfully!\n";
-        else
-            cout << "\nNo customer found with that phone number.\n";
-    }
-
-    // Update customer info
-    static void updateCustomer(string updatePhone) {
-        ifstream file("customer.txt");
-        if (!file) {
-            cout << "No records to update.\n";
-            return;
-        }
-
-        ofstream temp("temp.txt");
-        string n, p, a, idStr;
-        bool updated = false;
-
-        while (getline(file, idStr, '|')) {
-            getline(file, n, '|');
-            getline(file, p, '|');
-            getline(file, a);
-
-            if (p == updatePhone) {
-                cout << "\nEnter new details for this customer:\n";
-                cout << "Enter Name: ";
-                cin.ignore();
-                getline(cin, n);
-                cout << "Enter Phone: ";
-                getline(cin, p);
-                cout << "Enter Address: ";
-                getline(cin, a);
-                updated = true;
-            }
-
-            temp << idStr << "|" << n << "|" << p << "|" << a << "\n";
-        }
-
-        file.close();
-        temp.close();
-        remove("customer.txt");
-        rename("temp.txt", "customer.txt");
-
-        if (updated)
-            cout << "\nCustomer updated successfully!\n";
-        else
-            cout << "\nNo customer found with that phone number.\n";
-    }
-
-    // Show total number of customers
     static void totalCustomers() {
         cout << "\nTotal Customers (this session): " << customerCount << endl;
     }
 };
 
-// Initialize static variable
 int Customer::customerCount = 0;
 
-// Friend function to display one customer
-void showCustomer(Customer c) {
+void showCustomer(const Customer &c) {
     cout << "\nCustomer Details:\n";
-    cout << "ID: " << c.id << "\nName: " << c.name << "\nPhone: " << c.phone << "\nAddress: " << c.address << endl;
+    cout << "ID: " << c.id << "\nName: " << c.name
+         << "\nPhone: " << c.phone << "\nAddress: " << c.address << endl;
 }
 
-// Operator overloading (<<)
-ostream& operator<<(ostream &out, Customer &c) {
+istream& operator>>(istream &in, Customer &c) {
+    in.ignore();
     cout << "\nEnter Customer Name: ";
-    cin.ignore();
-    getline(cin, c.name);
+    getline(in, c.name);
     cout << "Enter Phone Number: ";
-    getline(cin, c.phone);
+    getline(in, c.phone);
     cout << "Enter Address: ";
-    getline(cin, c.address);
-    Customer::customerCount++;
-    c.id = Customer::customerCount;
-    return out;
+    getline(in, c.address);
+    c.id = ++Customer::customerCount;
+    return in;
 }
 
-// Main menu
+// ============================ Meal Class ============================
+class Meal {
+private:
+    int boarderNo;
+    float mealCost;
+    static int totalMeals;
+
+public:
+    // Default constructor
+    Meal() : boarderNo(0), mealCost(0.0) {}
+
+    // Function overloading
+    void input() {
+        cout << "\nEnter Boarder Number: ";
+        cin >> boarderNo;
+        cout << "Enter Meal Cost (Taka): ";
+        cin >> mealCost;
+        totalMeals++;
+    }
+
+    void input(int bNo, float cost) {
+        boarderNo = bNo;
+        mealCost = cost;
+        totalMeals++;
+    }
+
+    // Friend function
+    friend void showMeal(const Meal &m);
+
+    // Operator overloading (>>) for input
+    friend istream& operator>>(istream &in, Meal &m);
+
+    // Save to file
+    void saveToFile() const {
+        ofstream file("meal.txt", ios::app);
+        file << boarderNo << "|" << mealCost << "\n";
+        file.close();
+        cout << "\n✅ Meal entry saved successfully!\n";
+    }
+
+    // View all meal records
+    static void viewMeals() {
+        ifstream file("meal.txt");
+        if (!file) {
+            cout << "\nNo meal records found.\n";
+            return;
+        }
+
+        string bNo, cost;
+        cout << "\n----------- All Meal Entries -----------\n";
+        cout << left << setw(15) << "Boarder No" << "Meal Cost (Taka)\n";
+        cout << "----------------------------------------\n";
+        while (getline(file, bNo, '|')) {
+            getline(file, cost);
+            cout << left << setw(15) << bNo << cost << endl;
+        }
+        cout << "----------------------------------------\n";
+        file.close();
+    }
+
+    // Show total cost for a specific boarder
+    static void totalCostByBoarder(int bNo) {
+        ifstream file("meal.txt");
+        if (!file) {
+            cout << "\nNo meal records found.\n";
+            return;
+        }
+
+        string boarderStr, costStr;
+        float sum = 0;
+        while (getline(file, boarderStr, '|')) {
+            getline(file, costStr);
+            if (stoi(boarderStr) == bNo) {
+                sum += stof(costStr);
+            }
+        }
+        file.close();
+        if (sum == 0)
+            cout << "\n❌ No meal found for Boarder " << bNo << ".\n";
+        else
+            cout << "\n🍛 Total Meal Cost for Boarder " << bNo << " = " << sum << " Taka\n";
+    }
+
+    // Show total meal entries (session)
+    static void totalMealCount() {
+        cout << "\nTotal Meals Recorded (this session): " << totalMeals << endl;
+    }
+};
+
+int Meal::totalMeals = 0;
+
+// Friend function for Meal
+void showMeal(const Meal &m) {
+    cout << "\nMeal Entry:\nBoarder No: " << m.boarderNo
+         << "\nMeal Cost: " << m.mealCost << " Taka\n";
+}
+
+istream& operator>>(istream &in, Meal &m) {
+    cout << "\nEnter Boarder Number: ";
+    in >> m.boarderNo;
+    cout << "Enter Meal Cost (Taka): ";
+    in >> m.mealCost;
+    Meal::totalMeals++;
+    return in;
+}
+
+// ============================ MAIN MENU ============================
 int main() {
     Customer c;
-    int choice;
-    string phone;
+    Meal m;
+    int choice, boarderNum;
 
     do {
-        cout << "\n=========== Feast Management System: Customer Menu ===========";
-        cout << "\n1. Add Customer (Normal Input)";
-        cout << "\n2. Add Customer (Operator <<)";
-        cout << "\n3. View All Customers";
-        cout << "\n4. Search Customer by Phone";
-        cout << "\n5. Update Customer Info";
-        cout << "\n6. Delete Customer";
-        cout << "\n7. Show Total Customer Count";
+        cout << "\n========== Hall Feast Management System ==========";
+        cout << "\n1. Add Customer";
+        cout << "\n2. View All Customers";
+        cout << "\n3. Add Meal Entry";
+        cout << "\n4. Add Meal Entry (Operator >>)";
+        cout << "\n5. View All Meal Entries";
+        cout << "\n6. Check Total Meal Cost by Boarder No";
+        cout << "\n7. Show Total Counts (Customer & Meal)";
         cout << "\n8. Exit";
         cout << "\nEnter your choice: ";
         cin >> choice;
 
         switch (choice) {
         case 1:
-            c.input();
+            cin >> c;
             c.saveToFile();
             break;
         case 2:
-            cout << c; // Operator << overloaded
-            c.saveToFile();
-            break;
-        case 3:
             Customer::viewCustomers();
             break;
+        case 3:
+            m.input();
+            m.saveToFile();
+            break;
         case 4:
-            cout << "Enter phone number to search: ";
-            cin >> phone;
-            Customer::searchCustomer(phone);
+            cin >> m;  // operator >> overloading
+            m.saveToFile();
             break;
         case 5:
-            cout << "Enter phone number to update: ";
-            cin >> phone;
-            Customer::updateCustomer(phone);
+            Meal::viewMeals();
             break;
         case 6:
-            cout << "Enter phone number to delete: ";
-            cin >> phone;
-            Customer::deleteCustomer(phone);
+            cout << "\nEnter Boarder Number: ";
+            cin >> boarderNum;
+            Meal::totalCostByBoarder(boarderNum);
             break;
         case 7:
             Customer::totalCustomers();
+            Meal::totalMealCount();
             break;
         case 8:
-            cout << "\nExiting program...\n";
+            cout << "\nExiting program... 👋\n";
             break;
         default:
             cout << "\nInvalid choice. Try again!\n";
